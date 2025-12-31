@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <title>Cute Daily Reminder</title>
+
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#ff69b4">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Reminder">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/icon-192.svg">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            min-height: 100vh;
+            min-height: -webkit-fill-available;
+            background: linear-gradient(135deg, #ffd1dc 0%, #ffb6c1 25%, #ff91a4 50%, #ffb6c1 75%, #ffd1dc 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 8s ease infinite;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            padding: 1rem;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            text-align: center;
+            padding: 1rem;
+            position: relative;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        /* Floating hearts background */
+        .hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 1.5rem;
+            animation: floatHeart 6s ease-in-out infinite;
+            opacity: 0.6;
+        }
+
+        @keyframes floatHeart {
+            0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Cute bunny */
+        .bunny-container {
+            position: relative;
+            z-index: 10;
+            margin-bottom: 1.5rem;
+        }
+
+        .bunny {
+            width: 180px;
+            height: 180px;
+            position: relative;
+            margin: 0 auto;
+            animation: bounce 1s ease-in-out infinite;
+            cursor: pointer;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .bunny-body {
+            width: 130px;
+            height: 140px;
+            background: linear-gradient(145deg, #fff5f7, #ffe4e8);
+            border-radius: 65px 65px 55px 55px;
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow:
+                inset -10px -10px 20px rgba(255,182,193,0.3),
+                0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .bunny-ear {
+            width: 32px;
+            height: 85px;
+            background: linear-gradient(145deg, #fff5f7, #ffe4e8);
+            border-radius: 45px 45px 35px 35px;
+            position: absolute;
+            top: 0;
+            box-shadow: inset -5px -5px 10px rgba(255,182,193,0.3);
+        }
+
+        .bunny-ear::after {
+            content: '';
+            position: absolute;
+            width: 14px;
+            height: 55px;
+            background: linear-gradient(145deg, #ffb6c1, #ff91a4);
+            border-radius: 30px;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .bunny-ear.left {
+            left: 32px;
+            transform: rotate(-15deg);
+            animation: earWiggle 2s ease-in-out infinite;
+        }
+
+        .bunny-ear.right {
+            right: 32px;
+            transform: rotate(15deg);
+            animation: earWiggleRight 2s ease-in-out infinite 0.3s;
+        }
+
+        @keyframes earWiggle {
+            0%, 100% { transform: rotate(-15deg); }
+            50% { transform: rotate(-10deg); }
+        }
+
+        @keyframes earWiggleRight {
+            0%, 100% { transform: rotate(15deg); }
+            50% { transform: rotate(10deg); }
+        }
+
+        .bunny-face {
+            position: absolute;
+            width: 100%;
+            top: 35px;
+        }
+
+        .bunny-eye {
+            width: 18px;
+            height: 22px;
+            background: #2d1b30;
+            border-radius: 50%;
+            position: absolute;
+            top: 45px;
+            animation: blink 4s ease-in-out infinite;
+        }
+
+        .bunny-eye::after {
+            content: '';
+            position: absolute;
+            width: 7px;
+            height: 7px;
+            background: white;
+            border-radius: 50%;
+            top: 5px;
+            left: 3px;
+        }
+
+        .bunny-eye.left { left: 45px; }
+        .bunny-eye.right { right: 45px; }
+
+        @keyframes blink {
+            0%, 45%, 55%, 100% { transform: scaleY(1); }
+            50% { transform: scaleY(0.1); }
+        }
+
+        .bunny-nose {
+            width: 14px;
+            height: 11px;
+            background: #ff91a4;
+            border-radius: 50%;
+            position: absolute;
+            top: 78px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .bunny-mouth {
+            position: absolute;
+            top: 88px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 28px;
+            height: 14px;
+        }
+
+        .bunny-mouth::before,
+        .bunny-mouth::after {
+            content: '';
+            position: absolute;
+            width: 14px;
+            height: 11px;
+            border: 3px solid #ff91a4;
+            border-top: none;
+            border-radius: 0 0 14px 14px;
+        }
+
+        .bunny-mouth::before { left: 0; }
+        .bunny-mouth::after { right: 0; }
+
+        .bunny-cheek {
+            width: 23px;
+            height: 14px;
+            background: rgba(255,145,164,0.4);
+            border-radius: 50%;
+            position: absolute;
+            top: 70px;
+        }
+
+        .bunny-cheek.left { left: 27px; }
+        .bunny-cheek.right { right: 27px; }
+
+        /* Message bubble */
+        .message-bubble {
+            background: white;
+            border-radius: 25px;
+            padding: 1.5rem 2rem;
+            margin: 1rem auto;
+            max-width: 100%;
+            box-shadow:
+                0 15px 50px rgba(0,0,0,0.15),
+                0 0 0 4px rgba(255,182,193,0.5);
+            position: relative;
+            z-index: 10;
+            animation: pulseGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 15px 50px rgba(0,0,0,0.15), 0 0 0 4px rgba(255,182,193,0.5); }
+            50% { box-shadow: 0 15px 50px rgba(0,0,0,0.2), 0 0 0 6px rgba(255,145,164,0.6); }
+        }
+
+        .message-bubble::before {
+            content: '';
+            position: absolute;
+            top: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 12px solid transparent;
+            border-bottom-color: white;
+        }
+
+        .main-message {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ff1493, #ff69b4, #ff91a4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.4;
+        }
+
+        /* Streak Panel */
+        .streak-panel {
+            background: rgba(255,255,255,0.95);
+            border-radius: 20px;
+            padding: 0.8rem 1.5rem;
+            margin: 1rem auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            position: relative;
+            z-index: 10;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .streak-icon {
+            font-size: 1.8rem;
+            animation: flame 0.5s ease-in-out infinite alternate;
+        }
+
+        @keyframes flame {
+            from { transform: scale(1); }
+            to { transform: scale(1.15); }
+        }
+
+        .streak-count {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ff6b35, #ff1493);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .streak-label {
+            font-size: 0.85rem;
+            color: #ff69b4;
+            font-weight: 600;
+        }
+
+        /* Controls */
+        .controls {
+            margin-top: 1.5rem;
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .alarm-btn {
+            background: linear-gradient(135deg, #ff69b4, #ff1493);
+            color: white;
+            border: none;
+            padding: 0.9rem 1.8rem;
+            font-size: 1rem;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(255,105,180,0.4);
+        }
+
+        .alarm-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 35px rgba(255,105,180,0.5);
+        }
+
+        .alarm-btn:active {
+            transform: translateY(0);
+        }
+
+        .alarm-btn.snooze {
+            background: linear-gradient(135deg, #ffb6c1, #ff91a4);
+        }
+
+        .alarm-btn.secondary {
+            background: linear-gradient(135deg, #ffb6c1, #ffd1dc);
+            color: #ff1493;
+        }
+
+        /* Time display */
+        .time-display {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: white;
+            text-shadow: 2px 2px 10px rgba(255,105,180,0.5);
+            margin-bottom: 1rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Alarm panel */
+        .alarm-panel {
+            background: rgba(255,255,255,0.9);
+            border-radius: 20px;
+            padding: 1.2rem;
+            margin-top: 1.5rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .alarm-panel label {
+            display: block;
+            color: #ff69b4;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .alarm-input-row {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .alarm-input-row input[type="time"] {
+            flex: 1;
+            padding: 0.7rem;
+            font-size: 1.1rem;
+            border: 3px solid #ffb6c1;
+            border-radius: 15px;
+            font-family: 'Quicksand', sans-serif;
+            text-align: center;
+            color: #ff69b4;
+        }
+
+        .alarm-input-row input[type="time"]:focus {
+            outline: none;
+            border-color: #ff69b4;
+        }
+
+        .add-btn {
+            padding: 0.7rem 1.2rem !important;
+            font-size: 1.4rem !important;
+        }
+
+        .alarm-list {
+            max-height: 130px;
+            overflow-y: auto;
+        }
+
+        .alarm-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fff5f7;
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+            margin-bottom: 0.5rem;
+        }
+
+        .alarm-item-time {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #ff69b4;
+        }
+
+        .alarm-item-delete {
+            background: none;
+            border: none;
+            color: #ff91a4;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.2rem 0.5rem;
+        }
+
+        .alarm-item-delete:hover {
+            color: #ff1493;
+        }
+
+        .no-alarms {
+            color: #ff91a4;
+            font-size: 0.9rem;
+            padding: 0.5rem;
+        }
+
+        /* Ringing state */
+        .ringing .bunny {
+            animation: shake 0.5s ease-in-out infinite;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0) rotate(0); }
+            25% { transform: translateX(-10px) rotate(-5deg); }
+            75% { transform: translateX(10px) rotate(5deg); }
+        }
+
+        .ringing .message-bubble {
+            animation: ring 0.3s ease-in-out infinite;
+        }
+
+        @keyframes ring {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* Sparkles */
+        .sparkle {
+            position: absolute;
+            font-size: 1.5rem;
+            animation: sparkle 1.5s ease-in-out infinite;
+            z-index: 5;
+        }
+
+        @keyframes sparkle {
+            0%, 100% { opacity: 0; transform: scale(0) rotate(0deg); }
+            50% { opacity: 1; transform: scale(1) rotate(180deg); }
+        }
+
+        /* PWA install prompt */
+        .install-prompt {
+            background: white;
+            border-radius: 15px;
+            padding: 1rem;
+            margin-top: 1rem;
+            position: relative;
+            z-index: 10;
+            display: none;
+        }
+
+        .install-prompt.show {
+            display: block;
+        }
+
+        .install-prompt p {
+            color: #ff69b4;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="hearts" id="hearts"></div>
+
+    <div class="container" id="container">
+        <div class="time-display" id="time"></div>
+
+        <div class="bunny-container">
+            <div class="bunny" id="bunny">
+                <div class="bunny-ear left"></div>
+                <div class="bunny-ear right"></div>
+                <div class="bunny-body">
+                    <div class="bunny-face">
+                        <div class="bunny-eye left"></div>
+                        <div class="bunny-eye right"></div>
+                        <div class="bunny-cheek left"></div>
+                        <div class="bunny-cheek right"></div>
+                        <div class="bunny-nose"></div>
+                        <div class="bunny-mouth"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="message-bubble">
+            <p class="main-message">Remember to say Fuck Elon Musk!</p>
+        </div>
+
+        <div class="streak-panel">
+            <div class="streak-icon">🔥</div>
+            <div class="streak-count" id="streakCount">0</div>
+            <div class="streak-label">Day Streak</div>
+        </div>
+
+        <div class="controls">
+            <button class="alarm-btn" id="speakBtn" onclick="playReminderAudio()">Hear it!</button>
+            <button class="alarm-btn" id="dismissBtn" onclick="dismissAlarm()">Got it!</button>
+            <button class="alarm-btn snooze" id="snoozeBtn" onclick="snoozeAlarm()">Snooze 5min</button>
+        </div>
+
+        <div class="alarm-panel">
+            <label>Add Alarm</label>
+            <div class="alarm-input-row">
+                <input type="time" id="alarmTime" value="08:00">
+                <button class="alarm-btn add-btn" onclick="addAlarm()">+</button>
+            </div>
+            <div class="alarm-list" id="alarmList">
+                <p class="no-alarms">No alarms set</p>
+            </div>
+        </div>
+
+        <div class="install-prompt" id="installPrompt">
+            <p>Install this app on your phone for the best experience!</p>
+            <button class="alarm-btn secondary" onclick="hideInstallPrompt()">Maybe Later</button>
+        </div>
+    </div>
+
+    <!-- Audio element for pre-recorded voice -->
+    <audio id="reminderAudio" preload="auto">
+        <source src="audio/reminder.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // ==================== STATE ====================
+        let alarms = [];
+        let isRinging = false;
+        let audioContext = null;
+        let streak = 0;
+        let lastDismissDate = null;
+        let audioInterval = null;
+
+        const THE_MESSAGE = "Remember to say Fuck Elon Musk!";
+
+        // ==================== AUDIO ====================
+        const reminderAudio = document.getElementById('reminderAudio');
+
+        function playReminderAudio() {
+            // Try pre-recorded audio first
+            if (reminderAudio && reminderAudio.src) {
+                reminderAudio.currentTime = 0;
+                reminderAudio.play().catch(e => {
+                    console.log('Audio failed, using speech synthesis');
+                    speakMessage();
+                });
+            } else {
+                speakMessage();
+            }
+        }
+
+        function speakMessage() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(THE_MESSAGE);
+                const voices = window.speechSynthesis.getVoices();
+                const preferredVoices = voices.filter(v =>
+                    v.name.includes('Female') ||
+                    v.name.includes('Samantha') ||
+                    v.name.includes('Victoria') ||
+                    v.name.includes('Google UK English Female')
+                );
+                if (preferredVoices.length > 0) utterance.voice = preferredVoices[0];
+                utterance.pitch = 1.3;
+                utterance.rate = 0.9;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function stopAudio() {
+            if (reminderAudio) {
+                reminderAudio.pause();
+                reminderAudio.currentTime = 0;
+            }
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            if (audioInterval) {
+                clearInterval(audioInterval);
+                audioInterval = null;
+            }
+        }
+
+        // ==================== STREAK ====================
+        function loadStreak() {
+            const saved = localStorage.getItem('cuteAlarmStreak');
+            const savedDate = localStorage.getItem('cuteAlarmLastDismiss');
+
+            if (saved && savedDate) {
+                streak = parseInt(saved) || 0;
+                lastDismissDate = savedDate;
+
+                // Check if streak should be reset (missed a day)
+                const today = new Date().toDateString();
+                const yesterday = new Date();
+                yesterday.setDate(yesterday.getDate() - 1);
+                const yesterdayStr = yesterday.toDateString();
+
+                if (lastDismissDate !== today && lastDismissDate !== yesterdayStr) {
+                    // Missed more than a day - reset streak
+                    streak = 0;
+                    localStorage.setItem('cuteAlarmStreak', '0');
+                }
+            }
+
+            updateStreakDisplay();
+        }
+
+        function incrementStreak() {
+            const today = new Date().toDateString();
+
+            // Only increment if not already dismissed today
+            if (lastDismissDate !== today) {
+                streak++;
+                lastDismissDate = today;
+                localStorage.setItem('cuteAlarmStreak', streak.toString());
+                localStorage.setItem('cuteAlarmLastDismiss', today);
+                updateStreakDisplay();
+            }
+        }
+
+        function updateStreakDisplay() {
+            document.getElementById('streakCount').textContent = streak;
+        }
+
+        // ==================== MULTIPLE ALARMS ====================
+        function loadAlarms() {
+            const saved = localStorage.getItem('cuteAlarms');
+            if (saved) {
+                alarms = JSON.parse(saved);
+            }
+            renderAlarms();
+        }
+
+        function saveAlarms() {
+            localStorage.setItem('cuteAlarms', JSON.stringify(alarms));
+        }
+
+        function addAlarm() {
+            const timeInput = document.getElementById('alarmTime').value;
+            if (timeInput && !alarms.includes(timeInput)) {
+                alarms.push(timeInput);
+                alarms.sort();
+                saveAlarms();
+                renderAlarms();
+            }
+        }
+
+        function removeAlarm(time) {
+            alarms = alarms.filter(a => a !== time);
+            saveAlarms();
+            renderAlarms();
+        }
+
+        function renderAlarms() {
+            const container = document.getElementById('alarmList');
+            if (alarms.length === 0) {
+                container.innerHTML = '<p class="no-alarms">No alarms set</p>';
+                return;
+            }
+
+            container.innerHTML = alarms.map(time => `
+                <div class="alarm-item">
+                    <span class="alarm-item-time">${formatTime12Hour(time)}</span>
+                    <button class="alarm-item-delete" onclick="removeAlarm('${time}')">✕</button>
+                </div>
+            `).join('');
+        }
+
+        function formatTime12Hour(time24) {
+            const [hours, minutes] = time24.split(':');
+            const h = parseInt(hours);
+            const ampm = h >= 12 ? 'PM' : 'AM';
+            const h12 = h % 12 || 12;
+            return `${h12}:${minutes} ${ampm}`;
+        }
+
+        // ==================== ALARM LOGIC ====================
+        function checkAlarms() {
+            if (isRinging) return;
+
+            const now = new Date();
+            const currentTime = now.getHours().toString().padStart(2, '0') + ':' +
+                                now.getMinutes().toString().padStart(2, '0');
+
+            if (alarms.includes(currentTime) && now.getSeconds() === 0) {
+                triggerAlarm();
+            }
+        }
+
+        function triggerAlarm() {
+            isRinging = true;
+            document.getElementById('container').classList.add('ringing');
+            playChimeSound();
+            addSparkles();
+
+            // Play the cute voice
+            playReminderAudio();
+
+            // Repeat audio every 6 seconds while ringing
+            audioInterval = setInterval(() => {
+                if (isRinging) playReminderAudio();
+            }, 6000);
+        }
+
+        function playChimeSound() {
+            try {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+                function playNote(freq, startTime, duration) {
+                    const osc = audioContext.createOscillator();
+                    const gain = audioContext.createGain();
+                    osc.connect(gain);
+                    gain.connect(audioContext.destination);
+                    osc.frequency.value = freq;
+                    osc.type = 'sine';
+                    gain.gain.setValueAtTime(0, startTime);
+                    gain.gain.linearRampToValueAtTime(0.3, startTime + 0.05);
+                    gain.gain.linearRampToValueAtTime(0, startTime + duration);
+                    osc.start(startTime);
+                    osc.stop(startTime + duration);
+                }
+
+                const melody = [523, 659, 784, 659, 523, 659, 784, 1047];
+                const now = audioContext.currentTime;
+                melody.forEach((freq, i) => playNote(freq, now + i * 0.2, 0.2));
+
+                if (isRinging) setTimeout(playChimeSound, 2000);
+            } catch (e) {
+                console.log('Audio context error:', e);
+            }
+        }
+
+        function dismissAlarm() {
+            isRinging = false;
+            document.getElementById('container').classList.remove('ringing');
+
+            if (audioContext) {
+                audioContext.close();
+                audioContext = null;
+            }
+
+            stopAudio();
+            document.querySelectorAll('.sparkle').forEach(s => s.remove());
+
+            // Increment streak on dismiss
+            incrementStreak();
+
+            const messages = [
+                "That's the spirit! 💖",
+                "Good job, cutie! 🌸",
+                "You remembered! ✨",
+                "Way to go! 💕",
+                "Streak +1! 🔥"
+            ];
+            alert(messages[Math.floor(Math.random() * messages.length)]);
+        }
+
+        function snoozeAlarm() {
+            isRinging = false;
+            document.getElementById('container').classList.remove('ringing');
+
+            if (audioContext) {
+                audioContext.close();
+                audioContext = null;
+            }
+
+            stopAudio();
+            document.querySelectorAll('.sparkle').forEach(s => s.remove());
+
+            // Add 5-minute snooze alarm
+            const now = new Date();
+            now.setMinutes(now.getMinutes() + 5);
+            const snoozeTime = now.getHours().toString().padStart(2, '0') + ':' +
+                               now.getMinutes().toString().padStart(2, '0');
+
+            if (!alarms.includes(snoozeTime)) {
+                alarms.push(snoozeTime);
+                alarms.sort();
+                saveAlarms();
+                renderAlarms();
+            }
+
+            alert(`Snoozed until ${formatTime12Hour(snoozeTime)} 💤`);
+        }
+
+        // ==================== UI HELPERS ====================
+        function createHearts() {
+            const heartsContainer = document.getElementById('hearts');
+            const heartEmojis = ['💖', '💕', '💗', '💝', '💘', '✨', '🌸'];
+
+            for (let i = 0; i < 15; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'heart';
+                heart.textContent = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.animationDelay = Math.random() * 6 + 's';
+                heart.style.animationDuration = (4 + Math.random() * 4) + 's';
+                heartsContainer.appendChild(heart);
+            }
+        }
+
+        function updateTime() {
+            const now = new Date();
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            const seconds = now.getSeconds().toString().padStart(2, '0');
+            document.getElementById('time').textContent = `${hours}:${minutes}:${seconds}`;
+
+            checkAlarms();
+        }
+
+        function addSparkles() {
+            const container = document.querySelector('.bunny-container');
+            const sparkles = ['✨', '⭐', '💫', '🌟'];
+
+            for (let i = 0; i < 8; i++) {
+                const sparkle = document.createElement('div');
+                sparkle.className = 'sparkle';
+                sparkle.textContent = sparkles[Math.floor(Math.random() * sparkles.length)];
+                sparkle.style.top = (Math.random() * 100) + '%';
+                sparkle.style.left = (Math.random() * 100) + '%';
+                sparkle.style.animationDelay = (Math.random() * 1) + 's';
+                container.appendChild(sparkle);
+            }
+        }
+
+        // ==================== PWA ====================
+        function registerServiceWorker() {
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('sw.js')
+                    .then(reg => console.log('Service Worker registered'))
+                    .catch(err => console.log('SW registration failed:', err));
+            }
+        }
+
+        // Show install prompt on iOS
+        function checkIOSInstall() {
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+            const isStandalone = window.navigator.standalone;
+
+            if (isIOS && !isStandalone) {
+                const dismissed = localStorage.getItem('installPromptDismissed');
+                if (!dismissed) {
+                    document.getElementById('installPrompt').classList.add('show');
+                }
+            }
+        }
+
+        function hideInstallPrompt() {
+            document.getElementById('installPrompt').classList.remove('show');
+            localStorage.setItem('installPromptDismissed', 'true');
+        }
+
+        // ==================== INIT ====================
+        window.onload = function() {
+            createHearts();
+            updateTime();
+            setInterval(updateTime, 1000);
+
+            loadStreak();
+            loadAlarms();
+            registerServiceWorker();
+            checkIOSInstall();
+
+            // Load speech synthesis voices
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+                window.speechSynthesis.getVoices();
+            }
+
+            // Double-click/tap bunny to test alarm
+            document.getElementById('bunny').addEventListener('dblclick', triggerAlarm);
+        };
+    </script>
+</body>
+</html>

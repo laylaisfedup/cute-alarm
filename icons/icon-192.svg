@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="192" height="192">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#ffd1dc"/>
+      <stop offset="100%" style="stop-color:#ffb6c1"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#fff5f7"/>
+      <stop offset="100%" style="stop-color:#ffe4e8"/>
+    </linearGradient>
+    <linearGradient id="ear" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#ffb6c1"/>
+      <stop offset="100%" style="stop-color:#ff91a4"/>
+    </linearGradient>
+  </defs>
+  <!-- Background -->
+  <rect width="192" height="192" rx="40" fill="url(#bg)"/>
+  <!-- Ears -->
+  <ellipse cx="62" cy="45" rx="18" ry="40" fill="url(#body)"/>
+  <ellipse cx="62" cy="50" rx="8" ry="25" fill="url(#ear)"/>
+  <ellipse cx="130" cy="45" rx="18" ry="40" fill="url(#body)"/>
+  <ellipse cx="130" cy="50" rx="8" ry="25" fill="url(#ear)"/>
+  <!-- Body/Head -->
+  <ellipse cx="96" cy="115" rx="55" ry="60" fill="url(#body)"/>
+  <!-- Eyes -->
+  <ellipse cx="75" cy="105" rx="10" ry="12" fill="#2d1b30"/>
+  <circle cx="72" cy="102" r="4" fill="white"/>
+  <ellipse cx="117" cy="105" rx="10" ry="12" fill="#2d1b30"/>
+  <circle cx="114" cy="102" r="4" fill="white"/>
+  <!-- Cheeks -->
+  <ellipse cx="55" cy="120" rx="12" ry="8" fill="#ff91a4" opacity="0.4"/>
+  <ellipse cx="137" cy="120" rx="12" ry="8" fill="#ff91a4" opacity="0.4"/>
+  <!-- Nose -->
+  <ellipse cx="96" cy="125" rx="8" ry="6" fill="#ff91a4"/>
+  <!-- Mouth -->
+  <path d="M 88 133 Q 92 140 96 133" stroke="#ff91a4" stroke-width="2" fill="none"/>
+  <path d="M 96 133 Q 100 140 104 133" stroke="#ff91a4" stroke-width="2" fill="none"/>
+</svg>
